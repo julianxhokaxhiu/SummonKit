@@ -31,13 +31,12 @@
     <string>AppIcon</string>
 
     <key>LSMinimumSystemVersion</key>
-    <string>15.0</string>
+    <string>26.0</string>
 
     <!-- Allow the app to run on Apple Silicon natively -->
     <key>LSArchitecturePriority</key>
     <array>
         <string>arm64</string>
-        <string>x86_64</string>
     </array>
 
     <!-- Prevent macOS from treating this as a simple script -->

@@ -54,7 +54,7 @@ if [ -f "${GITHUB_ENV}" ]; then
 fi
 
 # ---------------------------------------------------------------------------
-# Validate app binary architecture (must be universal)
+# Validate app binary architecture
 # ---------------------------------------------------------------------------
 APP_BINARY="./dist/SummonKit.app/Contents/MacOS/SummonKit"
 if [ ! -f "$APP_BINARY" ]; then
@@ -65,11 +65,11 @@ fi
 APP_ARCHS=$(lipo -archs "$APP_BINARY")
 echo "Binary architectures: $APP_ARCHS"
 
-if [[ "$APP_ARCHS" != *"arm64"* || "$APP_ARCHS" != *"x86_64"* ]]; then
-  echo "ERROR: SummonKit binary is not universal (missing arm64 and/or x86_64)."
+if [ "$APP_ARCHS" != "arm64" ]; then
+  echo "ERROR: SummonKit binary must target Apple Silicon only."
   exit 1
 fi
-echo "✓ Universal binary check passed (arm64 + x86_64)."
+echo "✓ Apple Silicon binary check passed."
 
 # ---------------------------------------------------------------------------
 # Generate Sparkle appcast (only for actual GitHub releases)

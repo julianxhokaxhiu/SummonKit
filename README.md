@@ -29,7 +29,7 @@ Game editions supported:
 
 ### Which macOS does SummonKit support?
 
-SummonKit requires macOS 15 or newer.
+SummonKit requires an Apple Silicon Mac running macOS 26 or 27, with Rosetta 2 installed.
 
 ### Does SummonKit support Steam achievements?
 
@@ -39,9 +39,9 @@ SummonKit requires macOS 15 or newer.
 
 The suggested one to be used is **Vulkan**. This is currently the automatic chosen option when using default settings.
 
-DirectX 11/12 is also possible to be used, via [DXMT](https://github.com/3Shain/dxmt) however the performance is not at the same level as Vulkan. Feel free to experiment with it.
+DirectX 11 uses [DXMT](https://github.com/3Shain/dxmt); try it if Vulkan stutters. The runtime does not include Apple's D3DMetal, so DirectX 12 through D3DMetal is not available.
 
-OpenGL under Apple Silicon simply does NOT work. While on Intel Macs it may. Do not consider using this option as it is mainly provided for legacy reasons, which does not apply for Mac machines.
+OpenGL under Apple Silicon is not recommended.
 
 ## How to use
 
@@ -131,8 +131,6 @@ Then, depending on which game edition you own you might want to follow one of th
 In order to build SummonKit locally you need:
 
 - [XCode Command Line Tools](https://developer.apple.com/documentation/xcode/installing-the-command-line-tools#Install-the-Command-Line-Tools-package-in-Terminal)
-- [jq](https://jqlang.org/) ( you can also install it via [brew](https://formulae.brew.sh/formula/jq) )
-- Bison 3, LLVM and LLD for building Wine's patched WoW64 module (`brew install bison llvm lld`)
 
 then, in any Terminal session:
 
@@ -144,16 +142,18 @@ $ ./build.sh
 
 The final result will be in the `dist/` folder.
 
-> The build downloads the source matching the selected Wine runtime and applies the [Rosetta WoW64 workaround](https://bugs.winehq.org/show_bug.cgi?id=60034) before compiling the module. If a future Wine release changes the affected code, the build will stop until the patch is updated.
+The build downloads the pinned winecx-gptk runtime and verifies its SHA-256 checksum. The archive is cached locally under `.cache/downloads`.
+DXMT is installed automatically in each Wine prefix; existing non-Wine Direct3D DLLs are not overwritten.
 
 ## Credits
 
 This wrapper is possible thanks to:
 
-- [Dean M Greer](https://github.com/Gcenx) for [Winehq macOS Builds](https://github.com/Gcenx/macOS_Wine_builds)
+- [dappermint](https://github.com/dappermint) for the [winecx-gptk runtime](https://github.com/dappermint/winecx-gptk) and its contributors
+- [CodeWeavers](https://www.codeweavers.com/) and Wine contributors for Wine and CrossOver
 - [Feifan He](https://github.com/3Shain) for [DXMT](https://github.com/3Shain/dxmt)
+- [DXVK contributors](https://github.com/doitsujin/dxvk) for DXVK
 - [Khronos Group and contributors](https://github.com/KhronosGroup/MoltenVK) for MoltenVK
-- [CodeWeavers](https://www.codeweavers.com/) and Wine contributors for the [Rosetta WoW64 workaround](https://bugs.winehq.org/attachment.cgi?id=81767)
 
 ## License
 

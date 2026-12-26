@@ -83,7 +83,7 @@ struct RuntimePaths {
 
     static func make(for product: LauncherProduct) -> RuntimePaths {
         let bundle = Bundle.main.bundleURL
-        let wineDir = bundle.appendingPathComponent("Contents/Resources/wine")
+        let wineDir = bundle.appendingPathComponent("Contents/Resources/Libraries/Wine")
         let appSupport = FileManager.default.homeDirectoryForCurrentUser
             .appendingPathComponent("Library/Application Support/SummonKit/\(product.appSupportFolderName)")
         let winePrefix = appSupport.appendingPathComponent("prefix")
@@ -336,26 +336,6 @@ final class LauncherEngine {
         setenv("WINEDLLOVERRIDES", product.wineDLLOverrides, 1)
         setenv("DXMT_LOG_LEVEL", "info", 1)
         setenv("DXMT_LOG_PATH", paths.appSupport.path, 1)
-
-        let dxmtRoot = paths.bundle.appendingPathComponent("Contents/Resources/dxmt")
-        if let entries = try? FileManager.default.contentsOfDirectory(
-            at: dxmtRoot,
-            includingPropertiesForKeys: [.isDirectoryKey],
-            options: [.skipsHiddenFiles]
-        ) {
-            let versionDirs = entries.filter {
-                (try? $0.resourceValues(forKeys: [.isDirectoryKey]).isDirectory) == true
-            }.sorted { $0.lastPathComponent > $1.lastPathComponent }
-
-            if let latestDXMT = versionDirs.first {
-                setenv("WINEDLLPATH_PREPEND", latestDXMT.path, 1)
-                log("WINEDLLPATH_PREPEND set to: \(latestDXMT.path)")
-            } else {
-                log("Warning: No DXMT version directory found under: \(dxmtRoot.path)")
-            }
-        } else {
-            log("Warning: Failed to enumerate DXMT directory at: \(dxmtRoot.path)")
-        }
 
         log("Wine environment configured")
     }
@@ -1142,14 +1122,9 @@ final class LauncherEngine {
 
         setupWineEnvironment()
 
-        let toolPath = paths.wineDir.appendingPathComponent("bin/\(toolName)")
-        guard FileManager.default.fileExists(atPath: toolPath.path) else {
-            showError("\(toolName) was not found in Wine runtime.")
-            return
-        }
-
         let task = Process()
-        task.executableURL = toolPath
+        task.executableURL = paths.wineBin
+        task.arguments = [toolName]
 
         do {
             try task.run()
@@ -1693,6 +1668,20 @@ final class LauncherEngine {
         }
 
         setupWineEnvironment()
+
+        showStatusMessage("Preparing Windows environment...", style: .informational)
+        guard runCommand(paths.wineBin.path, args: ["wineboot", "--update"]) == 0 else {
+            showError("Failed to prepare the Wine prefix. See the Wine log for details.")
+            return
+        }
+        do {
+            let payload = paths.bundle.appendingPathComponent("Contents/Resources/Libraries/DXMT")
+            try installDXMT(payload: payload, prefix: paths.winePrefix)
+            setenv("WINEDLLOVERRIDES", "\(product.wineDLLOverrides);d3d11,dxgi,d3d10core=n,b", 1)
+        } catch {
+            showError("Failed to prepare DXMT:\n\(error.localizedDescription)")
+            return
+        }
 
         // Pre-resolve game install before deciding whether to prompt for a custom installer.
         // Prefer GOG-in-prefix path first to avoid falling back to Steam copy when GOG is already installed.

@@ -32,41 +32,15 @@ jobs:
     steps:
     - name: Checkout
       uses: actions/checkout@v7
-    - name: Test WoW64 DLL cache
-      run: bash tests/test-wow64cpu-cache.sh
-    - name: Test release asset cache
-      run: bash tests/test-release-asset-cache.sh
-    - name: Resolve release assets
-      id: assets
-      env:
-        GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+    - name: Test DXMT installation
       run: |
-        source misc/cache-release-asset.sh
-        wine=$(gh api repos/Gcenx/macOS_Wine_builds/releases/latest | select_release_asset wine | jq -r '.id // empty')
-        dxmt=$(gh api repos/3Shain/dxmt/releases/latest | select_release_asset dxmt | jq -r '.id // empty')
-        moltenvk=$(gh api repos/KhronosGroup/MoltenVK/releases/latest | select_release_asset moltenvk | jq -r '.id // empty')
-        if [ -z "$wine" ] || [ -z "$dxmt" ] || [ -z "$moltenvk" ]; then
-          echo "ERROR: Could not resolve all dependency release assets" >&2
-          exit 1
-        fi
-        printf 'wine=%s\ndxmt=%s\nmoltenvk=%s\n' "$wine" "$dxmt" "$moltenvk" >> "$GITHUB_OUTPUT"
-    - name: Cache release archives
+        swiftc src/DXMT.swift tests/test-dxmt.swift -o "${RUNNER_TEMP}/test-dxmt"
+        "${RUNNER_TEMP}/test-dxmt"
+    - name: Cache runtime archive
       uses: actions/cache@v4
       with:
-        path: .cache/downloads
-        key: release-archives-${{ runner.os }}-${{ steps.assets.outputs.wine }}-${{ steps.assets.outputs.dxmt }}-${{ steps.assets.outputs.moltenvk }}
-    - name: Prepare Wine runtime
-      id: wine
-      run: ./build.sh --prepare-wine
-      env:
-        GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-    - name: Cache patched WoW64 DLL
-      uses: actions/cache@v4
-      with:
-        path: .cache/wow64cpu
-        key: wow64cpu-${{ runner.os }}-${{ runner.arch }}-${{ steps.wine.outputs.version }}-${{ hashFiles('misc/build-wow64cpu.sh') }}
-    - name: Install Wine build tools
-      run: brew install bison llvm lld
+        path: .cache/downloads/winecx-gptk-*.tar.gz
+        key: winecx-gptk-${{ runner.os }}-${{ hashFiles('build.sh') }}
     - name: Build
       run: ".github/workflows/build.sh"
       env:
@@ -126,9 +100,7 @@ jobs:
           The App is NOT signed. You need to allow it to run in your Gatekeeper settings panel. Use this build AT YOUR OWN RISK!
 
           **Runtime Versions:**
-          - Wine: ${{ env._WINE_VERSION }}
-          - DXMT: ${{ env._DXMT_VERSION }}
-          - MoltenVK: ${{ env._MOLTENVK_VERSION }}
+          - winecx-gptk: ${{ env._RUNTIME_VERSION }}
 
           🛡️ **VirusTotal analysis (SummonKit launcher only):**
           Only the compiled SummonKit binary is submitted for analysis. The DMG and bundled dependencies are not scanned.
@@ -147,9 +119,7 @@ jobs:
           See https://github.com/julianxhokaxhiu/SummonKit/blob/master/Changelog.md#${{ env._CHANGELOG_VERSION }}
 
           **Runtime Versions:**
-          - Wine: ${{ env._WINE_VERSION }}
-          - DXMT: ${{ env._DXMT_VERSION }}
-          - MoltenVK: ${{ env._MOLTENVK_VERSION }}
+          - winecx-gptk: ${{ env._RUNTIME_VERSION }}
 
           🛡️ **VirusTotal analysis (SummonKit launcher only):**
           Only the compiled SummonKit binary is submitted for analysis. The DMG and bundled dependencies are not scanned.
