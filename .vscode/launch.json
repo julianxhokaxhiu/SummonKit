@@ -1,0 +1,24 @@
+{
+  "configurations": [
+    {
+      "type": "swift",
+      "request": "launch",
+      "args": [],
+      "cwd": "${workspaceFolder:SummonKit}",
+      "name": "Debug SummonKit",
+      "target": "SummonKit",
+      "configuration": "debug",
+      "preLaunchTask": "swift: Build Debug SummonKit"
+    },
+    {
+      "type": "swift",
+      "request": "launch",
+      "args": [],
+      "cwd": "${workspaceFolder:SummonKit}",
+      "name": "Release SummonKit",
+      "target": "SummonKit",
+      "configuration": "release",
+      "preLaunchTask": "swift: Build Release SummonKit"
+    }
+  ]
+}
