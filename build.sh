@@ -52,6 +52,7 @@ WINE_SRC="$WINE_BASE/Contents/Resources/wine"   # resolved later to support mult
 # Global version tracking
 WINE_TAG=""
 DXMT_TAG=""
+MOLTENVK_TAG=""
 
 # ---------------------------------------------------------------------------
 # Parse arguments
@@ -117,6 +118,79 @@ resolve_wine_src() {
   done
 
   return 1
+}
+
+install_moltenvk_runtime() {
+  local release_api="https://api.github.com/repos/KhronosGroup/MoltenVK/releases/latest"
+  local release_json=""
+  local moltenvk_url=""
+  local digest=""
+  local auth_header=""
+
+  echo "→ Installing latest MoltenVK runtime..."
+  if [ -n "${GITHUB_TOKEN:-}" ]; then
+    auth_header="Authorization: Bearer ${GITHUB_TOKEN}"
+  fi
+
+  if ! release_json=$(curl -fsSL ${auth_header:+-H "$auth_header"} "$release_api"); then
+    echo "ERROR: Failed to fetch MoltenVK latest release metadata"
+    exit 1
+  fi
+
+  MOLTENVK_TAG=$(printf '%s\n' "$release_json" | jq -r '.tag_name // empty')
+  moltenvk_url=$(printf '%s\n' "$release_json" | jq -r '[.assets[] | select(.name == "MoltenVK-macos.tar") | .browser_download_url][0] // empty')
+  digest=$(printf '%s\n' "$release_json" | jq -r '[.assets[] | select(.name == "MoltenVK-macos.tar") | .digest][0] // empty')
+  if [ -z "$MOLTENVK_TAG" ] || [ -z "$moltenvk_url" ]; then
+    echo "ERROR: Could not find the latest MoltenVK macOS release archive"
+    exit 1
+  fi
+
+  (
+    local tmp_dir archive_path library_path minimum_os arch min_version
+    tmp_dir=$(mktemp -d)
+    trap 'rm -rf "$tmp_dir"' EXIT
+    archive_path="$tmp_dir/MoltenVK-macos.tar"
+    library_path="$tmp_dir/libMoltenVK.dylib"
+
+    echo "   MoltenVK release: $MOLTENVK_TAG"
+    echo "   Download URL : $moltenvk_url"
+    if ! curl -fsSL --progress-bar -o "$archive_path" "$moltenvk_url"; then
+      echo "ERROR: Failed to download MoltenVK archive"
+      exit 1
+    fi
+    if [[ ! "$digest" =~ ^sha256:[a-f0-9]{64}$ ]]; then
+      echo "ERROR: MoltenVK release does not provide a valid SHA-256 digest"
+      exit 1
+    fi
+    if [ "$(shasum -a 256 "$archive_path" | awk '{print $1}')" != "${digest#sha256:}" ]; then
+      echo "ERROR: MoltenVK archive checksum mismatch"
+      exit 1
+    fi
+    if ! tar -xOf "$archive_path" "MoltenVK/MoltenVK/dynamic/dylib/macOS/libMoltenVK.dylib" > "$library_path"; then
+      echo "ERROR: Failed to extract the MoltenVK library"
+      exit 1
+    fi
+    minimum_os=$(/usr/libexec/PlistBuddy -c "Print :LSMinimumSystemVersion" "$SCRIPT_DIR/misc/Info.plist")
+    for arch in x86_64 arm64; do
+      if ! lipo -verify_arch "$arch" "$library_path"; then
+        echo "ERROR: MoltenVK library is missing the $arch architecture"
+        exit 1
+      fi
+      min_version=$(vtool -arch "$arch" -show-build "$library_path" | awk '$1 == "minos" {print $2; exit}')
+      if [ -z "$min_version" ] || ! awk -v driver="$min_version" -v app="$minimum_os" 'BEGIN {
+        split(driver, d, "."); split(app, a, ".");
+        for (i = 1; i <= 3; i++) {
+          if (d[i] + 0 > a[i] + 0) exit 1;
+          if (d[i] + 0 < a[i] + 0) exit 0;
+        }
+      }'; then
+        echo "ERROR: MoltenVK $MOLTENVK_TAG ($arch, macOS ${min_version:-unknown}+) is incompatible with the app minimum macOS $minimum_os"
+        exit 1
+      fi
+    done
+    cp "$library_path" "$CONTENTS/Resources/wine/lib/libMoltenVK.dylib"
+  )
+  echo "✓ MoltenVK runtime installed."
 }
 
 install_dxmt_runtime() {
@@ -304,6 +378,11 @@ bash "$SCRIPT_DIR/misc/build-wow64cpu.sh" "$WINE_TAG" \
   "$CONTENTS/Resources/wine/lib/wine/x86_64-windows/wow64cpu.dll"
 
 # ---------------------------------------------------------------------------
+# Install MoltenVK runtime
+# ---------------------------------------------------------------------------
+install_moltenvk_runtime
+
+# ---------------------------------------------------------------------------
 # Install DXMT runtime (kept as extracted archive layout)
 # ---------------------------------------------------------------------------
 install_dxmt_runtime
@@ -418,7 +497,11 @@ if [ -n "$SIGN_IDENTITY" ]; then
 
   # Sign Wine dylibs first (inside-out signing)
   find "$CONTENTS/Resources/wine/lib" -name "*.dylib" | while read -r lib; do
-    codesign --force --sign "$SIGN_IDENTITY" --entitlements "$SCRIPT_DIR/misc/entitlements.plist" "$lib" 2>/dev/null || true
+    if [ "$lib" = "$CONTENTS/Resources/wine/lib/libMoltenVK.dylib" ]; then
+      codesign --force --sign "$SIGN_IDENTITY" --entitlements "$SCRIPT_DIR/misc/entitlements.plist" "$lib"
+    else
+      codesign --force --sign "$SIGN_IDENTITY" --entitlements "$SCRIPT_DIR/misc/entitlements.plist" "$lib" 2>/dev/null || true
+    fi
   done
 
   # Sign Wine binaries
@@ -465,7 +548,11 @@ else
 
   # Sign Wine dylibs first (inside-out signing)
   find "$CONTENTS/Resources/wine/lib" -name "*.dylib" | while read -r lib; do
-    codesign --force --sign - --entitlements "$SCRIPT_DIR/misc/entitlements.plist" "$lib" 2>/dev/null || true
+    if [ "$lib" = "$CONTENTS/Resources/wine/lib/libMoltenVK.dylib" ]; then
+      codesign --force --sign - --entitlements "$SCRIPT_DIR/misc/entitlements.plist" "$lib"
+    else
+      codesign --force --sign - --entitlements "$SCRIPT_DIR/misc/entitlements.plist" "$lib" 2>/dev/null || true
+    fi
   done
 
   # Sign Wine binaries
@@ -512,10 +599,12 @@ echo "  App bundle : $APP"
 echo "  Total size : $(du -sh "$APP" | cut -f1)"
 echo "  Wine version : $WINE_TAG"
 echo "  DXMT version : $DXMT_TAG"
+echo "  MoltenVK version : $MOLTENVK_TAG"
 echo ""
 
 # Output versions for CI/CD workflows
 if [ -n "${GITHUB_ENV:-}" ]; then
   echo "_WINE_VERSION=${WINE_TAG}" >> "${GITHUB_ENV}"
   echo "_DXMT_VERSION=${DXMT_TAG}" >> "${GITHUB_ENV}"
+  echo "_MOLTENVK_VERSION=${MOLTENVK_TAG}" >> "${GITHUB_ENV}"
 fi

@@ -95,6 +95,7 @@ jobs:
           **Runtime Versions:**
           - Wine: ${{ env._WINE_VERSION }}
           - DXMT: ${{ env._DXMT_VERSION }}
+          - MoltenVK: ${{ env._MOLTENVK_VERSION }}
 
           🛡️ **VirusTotal analysis (SummonKit launcher only):**
           Only the compiled SummonKit binary is submitted for analysis. The DMG and bundled dependencies are not scanned.
@@ -115,6 +116,7 @@ jobs:
           **Runtime Versions:**
           - Wine: ${{ env._WINE_VERSION }}
           - DXMT: ${{ env._DXMT_VERSION }}
+          - MoltenVK: ${{ env._MOLTENVK_VERSION }}
 
           🛡️ **VirusTotal analysis (SummonKit launcher only):**
           Only the compiled SummonKit binary is submitted for analysis. The DMG and bundled dependencies are not scanned.
