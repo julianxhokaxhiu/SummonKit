@@ -34,6 +34,27 @@ jobs:
       uses: actions/checkout@v7
     - name: Test WoW64 DLL cache
       run: bash tests/test-wow64cpu-cache.sh
+    - name: Test release asset cache
+      run: bash tests/test-release-asset-cache.sh
+    - name: Resolve release assets
+      id: assets
+      env:
+        GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      run: |
+        source misc/cache-release-asset.sh
+        wine=$(gh api repos/Gcenx/macOS_Wine_builds/releases/latest | select_release_asset wine | jq -r '.id // empty')
+        dxmt=$(gh api repos/3Shain/dxmt/releases/latest | select_release_asset dxmt | jq -r '.id // empty')
+        moltenvk=$(gh api repos/KhronosGroup/MoltenVK/releases/latest | select_release_asset moltenvk | jq -r '.id // empty')
+        if [ -z "$wine" ] || [ -z "$dxmt" ] || [ -z "$moltenvk" ]; then
+          echo "ERROR: Could not resolve all dependency release assets" >&2
+          exit 1
+        fi
+        printf 'wine=%s\ndxmt=%s\nmoltenvk=%s\n' "$wine" "$dxmt" "$moltenvk" >> "$GITHUB_OUTPUT"
+    - name: Cache release archives
+      uses: actions/cache@v4
+      with:
+        path: .cache/downloads
+        key: release-archives-${{ runner.os }}-${{ steps.assets.outputs.wine }}-${{ steps.assets.outputs.dxmt }}-${{ steps.assets.outputs.moltenvk }}
     - name: Prepare Wine runtime
       id: wine
       run: ./build.sh --prepare-wine

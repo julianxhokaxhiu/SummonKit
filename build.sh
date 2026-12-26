@@ -49,6 +49,8 @@ PREPARE_WINE=0
 SCRIPT_DIR=$(cd "$(dirname "$0")" && pwd)
 WINE_BASE="$SCRIPT_DIR/wine_runtime"
 WINE_SRC="$WINE_BASE/Contents/Resources/wine"   # resolved later to support multiple archive layouts
+DEPENDENCY_CACHE_DIR="$SCRIPT_DIR/.cache/downloads"
+source "$SCRIPT_DIR/misc/cache-release-asset.sh"
 
 # Global version tracking
 WINE_TAG=""
@@ -128,7 +130,7 @@ resolve_wine_src() {
 install_moltenvk_runtime() {
   local release_api="https://api.github.com/repos/KhronosGroup/MoltenVK/releases/latest"
   local release_json=""
-  local moltenvk_url=""
+  local asset_json="" moltenvk_url="" asset_name="" asset_id=""
   local digest=""
   local auth_header=""
 
@@ -143,10 +145,17 @@ install_moltenvk_runtime() {
   fi
 
   MOLTENVK_TAG=$(printf '%s\n' "$release_json" | jq -r '.tag_name // empty')
-  moltenvk_url=$(printf '%s\n' "$release_json" | jq -r '[.assets[] | select(.name == "MoltenVK-macos.tar") | .browser_download_url][0] // empty')
-  digest=$(printf '%s\n' "$release_json" | jq -r '[.assets[] | select(.name == "MoltenVK-macos.tar") | .digest][0] // empty')
+  asset_json=$(printf '%s\n' "$release_json" | select_release_asset moltenvk)
+  moltenvk_url=$(printf '%s\n' "$asset_json" | jq -r '.browser_download_url // empty')
+  asset_name=$(printf '%s\n' "$asset_json" | jq -r '.name // empty')
+  asset_id=$(printf '%s\n' "$asset_json" | jq -r '.id // empty')
+  digest=$(printf '%s\n' "$asset_json" | jq -r '.digest // empty')
   if [ -z "$MOLTENVK_TAG" ] || [ -z "$moltenvk_url" ]; then
     echo "ERROR: Could not find the latest MoltenVK macOS release archive"
+    exit 1
+  fi
+  if [[ ! "$digest" =~ ^sha256:[a-f0-9]{64}$ ]]; then
+    echo "ERROR: MoltenVK release does not provide a valid SHA-256 digest"
     exit 1
   fi
 
@@ -154,23 +163,11 @@ install_moltenvk_runtime() {
     local tmp_dir archive_path library_path minimum_os arch min_version
     tmp_dir=$(mktemp -d)
     trap 'rm -rf "$tmp_dir"' EXIT
-    archive_path="$tmp_dir/MoltenVK-macos.tar"
     library_path="$tmp_dir/libMoltenVK.dylib"
 
     echo "   MoltenVK release: $MOLTENVK_TAG"
     echo "   Download URL : $moltenvk_url"
-    if ! curl -fsSL --progress-bar -o "$archive_path" "$moltenvk_url"; then
-      echo "ERROR: Failed to download MoltenVK archive"
-      exit 1
-    fi
-    if [[ ! "$digest" =~ ^sha256:[a-f0-9]{64}$ ]]; then
-      echo "ERROR: MoltenVK release does not provide a valid SHA-256 digest"
-      exit 1
-    fi
-    if [ "$(shasum -a 256 "$archive_path" | awk '{print $1}')" != "${digest#sha256:}" ]; then
-      echo "ERROR: MoltenVK archive checksum mismatch"
-      exit 1
-    fi
+    archive_path=$(cache_release_asset moltenvk "$MOLTENVK_TAG" "$asset_id" "$asset_name" "$moltenvk_url" "$digest")
     if ! tar -xOf "$archive_path" "MoltenVK/MoltenVK/dynamic/dylib/macOS/libMoltenVK.dylib" > "$library_path"; then
       echo "ERROR: Failed to extract the MoltenVK library"
       exit 1
@@ -201,8 +198,7 @@ install_moltenvk_runtime() {
 install_dxmt_runtime() {
   local release_api="https://api.github.com/repos/3Shain/dxmt/releases/latest"
   local release_json=""
-  local dxmt_url=""
-  local tmp_dir=""
+  local asset_json="" dxmt_url="" asset_name="" asset_id="" digest=""
   local archive_path=""
   local dxmt_dest_root="$CONTENTS/Resources/dxmt"
   local dxmt_tag=""
@@ -225,31 +221,24 @@ install_dxmt_runtime() {
     exit 1
   fi
 
-  dxmt_tag=$(printf '%s\n' "$release_json" | jq -r '.tag_name')
+  dxmt_tag=$(printf '%s\n' "$release_json" | jq -r '.tag_name // empty')
   DXMT_TAG="$dxmt_tag"
 
-  dxmt_url=$(printf '%s\n' "$release_json" | jq -r '[.assets[] | select(.name | test("^dxmt-v[0-9][0-9.]*(-builtin)?\\.tar\\.gz$")) | .browser_download_url][0] // empty')
+  asset_json=$(printf '%s\n' "$release_json" | select_release_asset dxmt)
+  dxmt_url=$(printf '%s\n' "$asset_json" | jq -r '.browser_download_url // empty')
+  asset_name=$(printf '%s\n' "$asset_json" | jq -r '.name // empty')
+  asset_id=$(printf '%s\n' "$asset_json" | jq -r '.id // empty')
+  digest=$(printf '%s\n' "$asset_json" | jq -r '.digest // empty')
 
-  if [ -z "$dxmt_url" ]; then
+  if [ -z "$dxmt_tag" ] || [ -z "$dxmt_url" ]; then
     echo "ERROR: Could not find a DXMT runtime archive for version ${dxmt_tag}"
     exit 1
   fi
 
-  tmp_dir=$(mktemp -d)
-  archive_path="$tmp_dir/dxmt.tar.gz"
-
-  cleanup_dxmt_tmp() {
-    rm -rf "$tmp_dir"
-  }
-  trap cleanup_dxmt_tmp RETURN
-
   echo "   DXMT release: $dxmt_tag"
   echo "   Download URL : $dxmt_url"
 
-  if ! curl -fsSL --progress-bar -o "$archive_path" "$dxmt_url"; then
-    echo "ERROR: Failed to download DXMT archive"
-    exit 1
-  fi
+  archive_path=$(cache_release_asset dxmt "$dxmt_tag" "$asset_id" "$asset_name" "$dxmt_url" "$digest")
 
   rm -rf "$dxmt_dest_root"
   mkdir -p "$dxmt_dest_root"
@@ -266,7 +255,7 @@ install_dxmt_runtime() {
 download_wine_runtime() {
   local release_api="https://api.github.com/repos/Gcenx/macOS_Wine_builds/releases/latest"
   local release_json=""
-  local wine_url=""
+  local asset_json="" wine_url="" asset_name="" asset_id="" digest=""
   local wine_archive=""
   local wine_tag=""
 
@@ -293,25 +282,24 @@ download_wine_runtime() {
     exit 1
   fi
 
-  wine_tag=$(printf '%s\n' "$release_json" | jq -r '.tag_name')
+  wine_tag=$(printf '%s\n' "$release_json" | jq -r '.tag_name // empty')
   WINE_TAG="$wine_tag"
 
-  wine_url=$(printf '%s\n' "$release_json" | jq -r '[.assets[] | select(.name | test("^wine-staging-.*(osx64|macos-x64)\\.tar\\.xz$")) | .browser_download_url][0] // empty')
+  asset_json=$(printf '%s\n' "$release_json" | select_release_asset wine)
+  wine_url=$(printf '%s\n' "$asset_json" | jq -r '.browser_download_url // empty')
+  asset_name=$(printf '%s\n' "$asset_json" | jq -r '.name // empty')
+  asset_id=$(printf '%s\n' "$asset_json" | jq -r '.id // empty')
+  digest=$(printf '%s\n' "$asset_json" | jq -r '.digest // empty')
 
-  if [ -z "$wine_url" ]; then
+  if [ -z "$wine_tag" ] || [ -z "$wine_url" ]; then
     echo "ERROR: Could not find any available Wine Staging release for version ${wine_tag}"
     exit 1
   fi
 
-  wine_archive="$SCRIPT_DIR/$(basename "$wine_url")"
-
   echo "   Wine release : $wine_tag"
   echo "   Download URL : $wine_url"
 
-  if ! curl -fsSL --progress-bar -o "$wine_archive" "$wine_url"; then
-    echo "ERROR: Failed to download Wine runtime from: $wine_url"
-    exit 1
-  fi
+  wine_archive=$(cache_release_asset wine "$wine_tag" "$asset_id" "$asset_name" "$wine_url" "$digest")
   echo "✓ Download complete"
 
   echo "→ Extracting Wine runtime (this may take a few minutes)..."
@@ -319,8 +307,6 @@ download_wine_runtime() {
 
   if tar -xf "$wine_archive" -C "$WINE_BASE" --strip-components=1; then
     echo "✓ Extraction complete"
-    rm -f "$wine_archive"
-
     if ! resolve_wine_src; then
       echo "ERROR: Wine runtime extracted but wine binary could not be located"
       echo "Checked under: $WINE_BASE"
@@ -330,7 +316,6 @@ download_wine_runtime() {
     echo "✓ Resolved Wine runtime path: $WINE_SRC"
   else
     echo "ERROR: Failed to extract Wine runtime"
-    rm -f "$wine_archive"
     exit 1
   fi
 }

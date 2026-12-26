@@ -144,17 +144,7 @@ $ ./build.sh
 
 The final result will be in the `dist/` folder.
 
-The build downloads the source matching the selected Wine runtime and applies the
-[Rosetta WoW64 workaround](https://bugs.winehq.org/show_bug.cgi?id=60034)
-before compiling the module. If a future Wine release changes the affected code,
-the build will stop until the patch is updated.
-The patched DLL is cached in `.cache/wow64cpu/` by Wine version and build script;
-CI restores the same version-specific cache. Delete that directory to rebuild it.
-CI uses `./build.sh --prepare-wine` to obtain the runtime version before restoring
-the cache. Run `bash tests/test-wow64cpu-cache.sh` to test cache behavior.
-The build also downloads the latest stable [MoltenVK](https://github.com/KhronosGroup/MoltenVK)
-release and replaces Wine's bundled copy. It checks the archive checksum,
-architectures and macOS compatibility before packaging.
+> The build downloads the source matching the selected Wine runtime and applies the [Rosetta WoW64 workaround](https://bugs.winehq.org/show_bug.cgi?id=60034) before compiling the module. If a future Wine release changes the affected code, the build will stop until the patch is updated.
 
 ## Credits
 
