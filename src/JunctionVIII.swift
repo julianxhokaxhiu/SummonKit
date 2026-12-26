@@ -19,6 +19,7 @@ struct JunctionVIIIProvider: LauncherProductProviding {
         steamUserRelativePath: "Documents/Square Enix/FINAL FANTASY VIII Steam/user_12345678",
         wineAppDefaultExeName: "Junction VIII.exe",
         wineDLLOverrides: "dinput=n,b",
-        allowsCustomGameInstaller: false
+        allowsCustomGameInstaller: false,
+        depGameExecutables: ["ff8.exe", "ff8_en.exe"]
     )
 }

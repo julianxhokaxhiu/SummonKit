@@ -36,6 +36,10 @@ jobs:
       run: |
         swiftc src/DXMT.swift tests/test-dxmt.swift -o "${RUNNER_TEMP}/test-dxmt"
         "${RUNNER_TEMP}/test-dxmt"
+    - name: Test Wine DEP configuration
+      run: |
+        swiftc src/WineDEP.swift tests/test-wine-dep.swift -o "${RUNNER_TEMP}/test-wine-dep"
+        "${RUNNER_TEMP}/test-wine-dep"
     - name: Cache runtime archive
       uses: actions/cache@v4
       with:

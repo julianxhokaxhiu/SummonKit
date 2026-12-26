@@ -39,6 +39,7 @@ struct LauncherProduct {
     let wineAppDefaultExeName: String
     let wineDLLOverrides: String
     let allowsCustomGameInstaller: Bool
+    let depGameExecutables: [String]
 }
 
 protocol LauncherProductProviding {
@@ -1672,6 +1673,15 @@ final class LauncherEngine {
         showStatusMessage("Preparing Windows environment...", style: .informational)
         guard runCommand(paths.wineBin.path, args: ["wineboot", "--update"]) == 0 else {
             showError("Failed to prepare the Wine prefix. See the Wine log for details.")
+            return
+        }
+        do {
+            try configureWineDEP(executables: product.depGameExecutables, wine: paths.wineBin)
+            if !product.depGameExecutables.isEmpty {
+                log("Configured Wine DEP for \(product.gameDisplayName)")
+            }
+        } catch {
+            showError("Failed to configure game DEP:\n\(error.localizedDescription)")
             return
         }
         do {

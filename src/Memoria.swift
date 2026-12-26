@@ -19,6 +19,7 @@ struct MemoriaProvider: LauncherProductProviding {
         steamUserRelativePath: "drive_c/Users/\(NSUserName())/AppData/LocalLow/SquareEnix/FINAL FANTASY IX/Steam/EncryptedSavedData",
         wineAppDefaultExeName: "FF9_Launcher.exe",
         wineDLLOverrides: "xaudio2_9=n,b",
-        allowsCustomGameInstaller: true
+        allowsCustomGameInstaller: true,
+        depGameExecutables: []
     )
 }
