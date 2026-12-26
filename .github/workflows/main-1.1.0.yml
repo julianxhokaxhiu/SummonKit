@@ -32,6 +32,8 @@ jobs:
     steps:
     - name: Checkout
       uses: actions/checkout@v7
+    - name: Install Wine build tools
+      run: brew install bison llvm lld
     - name: Build
       run: ".github/workflows/build.sh"
       env:

@@ -276,6 +276,12 @@ if [ ! -f "$WINE_SRC/bin/wine" ]; then
   exit 1
 fi
 
+wine_version_output=$("$WINE_SRC/bin/wine" --version)
+if [[ ! "$wine_version_output" =~ ^wine-([0-9]+\.[0-9]+(\.[0-9]+)?) ]]; then
+  echo "ERROR: Could not determine Wine source version from: $wine_version_output"
+  exit 1
+fi
+WINE_TAG="${BASH_REMATCH[1]}"
 
 # ---------------------------------------------------------------------------
 # Clean previous build
@@ -292,6 +298,10 @@ mkdir -p "$CONTENTS/MacOS" \
 echo "→ Copying Wine runtime (this may take a moment)..."
 cp -r "$WINE_SRC/." "$CONTENTS/Resources/wine/"
 echo "   Wine size: $(du -sh "$CONTENTS/Resources/wine" | cut -f1)"
+
+# Build the workaround against the source matching the bundled Wine runtime.
+bash "$SCRIPT_DIR/misc/build-wow64cpu.sh" "$WINE_TAG" \
+  "$CONTENTS/Resources/wine/lib/wine/x86_64-windows/wow64cpu.dll"
 
 # ---------------------------------------------------------------------------
 # Install DXMT runtime (kept as extracted archive layout)
