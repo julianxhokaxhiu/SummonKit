@@ -1,2 +1,3 @@
 dist/
 wine_runtime/
+.build/
