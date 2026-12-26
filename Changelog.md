@@ -1,6 +1,15 @@
 # Next
 
-- Full commit list since last stable release: https://github.com/julianxhokaxhiu/SummonKit/compare/1.2.0...master
+- Full commit list since last stable release: https://github.com/julianxhokaxhiu/SummonKit/compare/1.2.1...master
+
+# 1.2.1
+
+- Full commit list since last stable release: https://github.com/julianxhokaxhiu/SummonKit/compare/1.2.0...1.2.1
+
+## Core
+
+- Fix mod managers not being detected after a successful install
+- Fix a crash when closing the status window after an error
 
 # 1.2.0
 
