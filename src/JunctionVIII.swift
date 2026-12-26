@@ -14,12 +14,12 @@ struct JunctionVIIIProvider: LauncherProductProviding {
         appSupportFolderName: "Junction VIII",
         gameDisplayName: "FINAL FANTASY VIII",
         steamGameDirectoryName: "FINAL FANTASY VIII",
-        steamGameIDs: ["39150"],
-        gogInstallRegistryKey: "",
+        steamGameIDs: ["39150", "1026680"],
+        gogInstallRegistryKey: "HKEY_LOCAL_MACHINE\\SOFTWARE\\WOW6432Node\\GOG.com\\Games\\1086370078",
         steamUserRelativePath: "Documents/Square Enix/FINAL FANTASY VIII Steam/user_12345678",
         wineAppDefaultExeName: "Junction VIII.exe",
         wineDLLOverrides: "dinput=n,b",
-        allowsCustomGameInstaller: false,
+        allowsCustomGameInstaller: true,
         depGameExecutables: ["ff8.exe", "ff8_en.exe"]
     )
 }

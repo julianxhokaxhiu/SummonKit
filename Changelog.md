@@ -2,6 +2,10 @@
 
 - Full commit list since last stable release: https://github.com/julianxhokaxhiu/SummonKit/compare/1.2.1...master
 
+## Core
+
+- Add FF8 Remastered support through Junction VIII (Steam and GOG)
+
 # 1.2.1
 
 - Full commit list since last stable release: https://github.com/julianxhokaxhiu/SummonKit/compare/1.2.0...1.2.1

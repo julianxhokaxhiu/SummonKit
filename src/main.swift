@@ -1312,9 +1312,7 @@ final class LauncherEngine {
 
     private func hasSteamInstallInPrefix() -> Bool {
         let steamappsPath = paths.winePrefix.path + "/drive_c/Program Files (x86)/Steam/steamapps"
-        let steamIDs = ["39140", "39150", "377840"]
-
-        for gameID in steamIDs {
+        for gameID in product.steamGameIDs {
             let appManifest = "\(steamappsPath)/appmanifest_\(gameID).acf"
             if FileManager.default.fileExists(atPath: appManifest) {
                 return true

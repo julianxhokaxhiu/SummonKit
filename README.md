@@ -85,7 +85,18 @@ Then, depending on which game edition you own you might want to follow one of th
 
 ![Final Fantasy VIII running on Junction VIII](.screens/junctionviii.png)
 
-### Steam 2013
+### GOG Remastered
+
+- Download the offline installer files from the [GOG release](https://www.gog.com/en/game/final_fantasy_viii_remastered)
+- Launch `SummonKit.app` and click on `FF8 -> Launch Junction VIII`
+- Follow the prompts ( accept permission requests if any )
+- When asked to pick an installer, select the GOG setup `.exe` file ( keep its `.bin` files alongside it )
+- Accept the EULA and click on Install
+- Click on Exit when the installer finishes
+- When Junction VIII launches, hit `Save` on the Settings window and wait for FFNx to be installed
+- Hit Play and Enjoy!
+
+### Steam 2013 or Remastered
 
 - Install [Steam for Mac](https://cdn.fastly.steamstatic.com/client/installer/steam.dmg)
 - Quit the Steam app
@@ -93,9 +104,10 @@ Then, depending on which game edition you own you might want to follow one of th
   ```
   echo "@sSteamCmdForcePlatformType windows" > ~/Library/Application\ Support/Steam/Steam.AppBundle/Steam/Contents/MacOS/steam_dev.cfg
   ```
-- Open Steam and install [FINAL FANTASY VIII](https://steamdb.info/app/39150/)
+- Open Steam and install [FINAL FANTASY VIII (2013)](https://steamdb.info/app/39150/) or [FINAL FANTASY VIII - REMASTERED](https://steamdb.info/app/1026680/)
 - Launch `SummonKit.app` and click on `FF8 -> Launch Junction VIII`
 - Follow the prompts ( accept permission requests if any )
+- When asked to pick an installer, click on Skip
 - When Junction VIII launches, hit `Save` on the Settings window and wait for FFNx to be installed
 - Hit Play and Enjoy!
 
