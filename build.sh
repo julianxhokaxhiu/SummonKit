@@ -44,6 +44,7 @@ DIST=""
 BUILD_CONFIGURATION="${_BUILD_CONFIGURATION:-release}"
 SKIP_RESOLVE=0
 CLEAN_SWIFT_BUILD=0
+PREPARE_WINE=0
 
 SCRIPT_DIR=$(cd "$(dirname "$0")" && pwd)
 WINE_BASE="$SCRIPT_DIR/wine_runtime"
@@ -85,6 +86,10 @@ while [ "$#" -gt 0 ]; do
       ;;
     --clean-swift-build)
       CLEAN_SWIFT_BUILD=1
+      shift
+      ;;
+    --prepare-wine)
+      PREPARE_WINE=1
       shift
       ;;
     *)
@@ -356,6 +361,14 @@ if [[ ! "$wine_version_output" =~ ^wine-([0-9]+\.[0-9]+(\.[0-9]+)?) ]]; then
   exit 1
 fi
 WINE_TAG="${BASH_REMATCH[1]}"
+
+if [ "$PREPARE_WINE" -eq 1 ]; then
+  echo "   Wine version: $WINE_TAG"
+  if [ -n "${GITHUB_OUTPUT:-}" ]; then
+    echo "version=$WINE_TAG" >> "$GITHUB_OUTPUT"
+  fi
+  exit 0
+fi
 
 # ---------------------------------------------------------------------------
 # Clean previous build

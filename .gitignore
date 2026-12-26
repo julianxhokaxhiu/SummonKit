@@ -1,4 +1,5 @@
 dist/
 wine_runtime/
 .build*/
+.cache/
 .DS_Store

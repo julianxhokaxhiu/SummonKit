@@ -32,6 +32,18 @@ jobs:
     steps:
     - name: Checkout
       uses: actions/checkout@v7
+    - name: Test WoW64 DLL cache
+      run: bash tests/test-wow64cpu-cache.sh
+    - name: Prepare Wine runtime
+      id: wine
+      run: ./build.sh --prepare-wine
+      env:
+        GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+    - name: Cache patched WoW64 DLL
+      uses: actions/cache@v4
+      with:
+        path: .cache/wow64cpu
+        key: wow64cpu-${{ runner.os }}-${{ runner.arch }}-${{ steps.wine.outputs.version }}-${{ hashFiles('misc/build-wow64cpu.sh') }}
     - name: Install Wine build tools
       run: brew install bison llvm lld
     - name: Build
