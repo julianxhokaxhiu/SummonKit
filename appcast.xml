@@ -3,14 +3,15 @@
     <channel>
         <title>SummonKit</title>
         <item>
-            <title>1.1.0</title>
-            <pubDate>Thu, 26 Nov 2026 22:40:44 +0000</pubDate>
+            <title>1.2.0</title>
+            <pubDate>Sat, 26 Dec 2026 19:49:16 +0000</pubDate>
             <link>https://github.com/julianxhokaxhiu/SummonKit</link>
-            <sparkle:fullReleaseNotesLink>https://github.com/julianxhokaxhiu/SummonKit/releases/tag/1.1.0</sparkle:fullReleaseNotesLink>
-            <sparkle:version>1795732720</sparkle:version>
-            <sparkle:shortVersionString>1.1.0</sparkle:shortVersionString>
-            <sparkle:minimumSystemVersion>15.0</sparkle:minimumSystemVersion>
-            <enclosure url="https://github.com/julianxhokaxhiu/SummonKit/releases/download/1.1.0/SummonKit-v1.1.0-1795732720.dmg" length="891494456" type="application/octet-stream" sparkle:edSignature="cgd1GPfclglzBcgvNhdsCbl4DLfQ/X3/3shElLaTy65/rUgJvT9Xut3UHwp8HjYbC3IMngZ+Wmb9uC2qtqXZCg=="/>
+            <sparkle:fullReleaseNotesLink>https://github.com/julianxhokaxhiu/SummonKit/releases/tag/1.2.0</sparkle:fullReleaseNotesLink>
+            <sparkle:version>1798314430</sparkle:version>
+            <sparkle:shortVersionString>1.2.0</sparkle:shortVersionString>
+            <sparkle:minimumSystemVersion>26.0</sparkle:minimumSystemVersion>
+            <sparkle:hardwareRequirements>arm64</sparkle:hardwareRequirements>
+            <enclosure url="https://github.com/julianxhokaxhiu/SummonKit/releases/download/1.2.0/SummonKit-v1.2.0-1798314430.dmg" length="485629760" type="application/octet-stream" sparkle:edSignature="D3B9GxpF6u0tWPIfgV8HLNcNo5IymFm0m98ssRnCOGSJABzPfvW7CwpX0nOJkmvhZ70CmktaAwSPTd4T8GeLAg=="/>
         </item>
     </channel>
 </rss>
