@@ -4,13 +4,14 @@
         <title>SummonKit</title>
         <item>
             <title>1.1.0</title>
-            <pubDate>Sat, 26 Dec 2026 15:26:33 +0000</pubDate>
+            <pubDate>Sat, 26 Dec 2026 18:21:46 +0000</pubDate>
             <link>https://github.com/julianxhokaxhiu/SummonKit</link>
             <sparkle:fullReleaseNotesLink>https://github.com/julianxhokaxhiu/SummonKit/releases/tag/canary</sparkle:fullReleaseNotesLink>
-            <sparkle:version>1798298531</sparkle:version>
+            <sparkle:version>1798309173</sparkle:version>
             <sparkle:shortVersionString>1.1.0</sparkle:shortVersionString>
-            <sparkle:minimumSystemVersion>15.0</sparkle:minimumSystemVersion>
-            <enclosure url="https://github.com/julianxhokaxhiu/SummonKit/releases/download/canary/SummonKit-v1.1.0-1798298531.dmg" length="907369891" type="application/octet-stream" sparkle:edSignature="xNTaeKYf7uMFgB1EoKE7Y6oNtiARrA9n8oGVwAs2YIJKHDfYq/+nZjC7/nn7NSqUuU62m5DGwxYJyV9WwGgRDQ=="/>
+            <sparkle:minimumSystemVersion>26.0</sparkle:minimumSystemVersion>
+            <sparkle:hardwareRequirements>arm64</sparkle:hardwareRequirements>
+            <enclosure url="https://github.com/julianxhokaxhiu/SummonKit/releases/download/canary/SummonKit-v1.1.0-1798309173.dmg" length="485586616" type="application/octet-stream" sparkle:edSignature="oh/O6ZfTIeocPOLpKtqIB+PM1VJk7fsD4CqX6SC+ue1t72QwLfBoODkjboQ+afa70+Q3lkDw9serQT+y/TnmBA=="/>
         </item>
     </channel>
 </rss>
