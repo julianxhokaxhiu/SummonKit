@@ -1,6 +1,16 @@
 # Next
 
-- Full commit list since last stable release: https://github.com/julianxhokaxhiu/SummonKit/compare/1.1.0...master
+- Full commit list since last stable release: https://github.com/julianxhokaxhiu/SummonKit/compare/1.2.0...master
+
+# 1.2.0
+
+- Full commit list since last stable release: https://github.com/julianxhokaxhiu/SummonKit/compare/1.1.0...1.2.0
+
+## Core
+
+- Migrate to the winecx-gptk runtime, improving game compatibility
+- Fix severe FF7 and FF8 stuttering by enabling DEP
+- Require Apple Silicon and macOS 26 or 27, with Rosetta 2
 
 # 1.1.0
 
