@@ -78,8 +78,22 @@ struct RuntimePaths {
             let relativePath = String(path.dropFirst(2))
             return gameDir.appendingPathComponent(relativePath)
         } else {
-            return winePrefix.appendingPathComponent(path)
+            return prefixPath(path)
         }
+    }
+
+    /// winecx (CrossOver) always names the prefix user "crossover"; older Wine builds used the macOS username.
+    var wineUserName: String {
+        let usersDir = winePrefix.appendingPathComponent("drive_c/users")
+        for candidate in ["crossover", NSUserName()]
+        where FileManager.default.fileExists(atPath: usersDir.appendingPathComponent(candidate).path) {
+            return candidate
+        }
+        return "crossover"
+    }
+
+    func prefixPath(_ path: String) -> URL {
+        winePrefix.appendingPathComponent(path.replacingOccurrences(of: "{WINEUSER}", with: wineUserName))
     }
 
     static func make(for product: LauncherProduct) -> RuntimePaths {
@@ -125,6 +139,7 @@ final class StatusWindow {
             defer: false
         )
         self.window.title = title
+        self.window.isReleasedWhenClosed = false
         self.window.center()
 
         let scrollView = NSTextView.scrollableTextView()
@@ -1101,8 +1116,10 @@ final class LauncherEngine {
             return
         }
 
-        let userDir = FileManager.default.homeDirectoryForCurrentUser
-            .appendingPathComponent(product.steamUserRelativePath)
+        // Memoria's Steam user path lives inside the Wine prefix; the FFNx products use the macOS home.
+        let userDir = product.id == "memoria"
+            ? paths.prefixPath(product.steamUserRelativePath)
+            : FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent(product.steamUserRelativePath)
 
         do {
             try FileManager.default.createDirectory(at: userDir, withIntermediateDirectories: true)
@@ -1312,8 +1329,7 @@ final class LauncherEngine {
 
         // Memoria stores saves in the Steam-style user path inside the Wine prefix for both Steam and GOG installs.
         if product.id == "memoria" {
-            let steamUserPath = paths.winePrefix
-                .appendingPathComponent(product.steamUserRelativePath)
+            let steamUserPath = paths.prefixPath(product.steamUserRelativePath)
 
             do {
                 try FileManager.default.createDirectory(at: steamUserPath, withIntermediateDirectories: true)
@@ -1393,7 +1409,7 @@ final class LauncherEngine {
     private func openLogsPathInFinder() {
         showStatusMessage("Locating logs path...", style: .informational)
 
-        let logsPath = paths.winePrefix.appendingPathComponent(product.targetExeProfilePath)
+        let logsPath = paths.prefixPath(product.targetExeProfilePath)
 
         guard FileManager.default.fileExists(atPath: logsPath.path) else {
             showPopup(
@@ -1413,8 +1429,7 @@ final class LauncherEngine {
     }
 
     private func readLibraryLocationFromSettingsXML() -> String? {
-        let settingsXML = paths.winePrefix
-            .appendingPathComponent(product.targetExeProfilePath)
+        let settingsXML = paths.prefixPath(product.targetExeProfilePath)
             .appendingPathComponent("settings.xml")
 
         guard let content = try? String(contentsOf: settingsXML, encoding: .utf8) else {
@@ -1440,8 +1455,7 @@ final class LauncherEngine {
     }
 
     private func readGameExecutableLocationFromSettingsXML() -> String? {
-        let settingsXML = paths.winePrefix
-            .appendingPathComponent(product.targetExeProfilePath)
+        let settingsXML = paths.prefixPath(product.targetExeProfilePath)
             .appendingPathComponent("settings.xml")
 
         guard let content = try? String(contentsOf: settingsXML, encoding: .utf8) else {

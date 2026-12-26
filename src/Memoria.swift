@@ -16,7 +16,7 @@ struct MemoriaProvider: LauncherProductProviding {
         steamGameDirectoryName: "FINAL FANTASY IX",
         steamGameIDs: ["377840"],
         gogInstallRegistryKey: "HKEY_LOCAL_MACHINE\\SOFTWARE\\WOW6432NODE\\GOG.com\\Games\\1375008492",
-        steamUserRelativePath: "drive_c/Users/\(NSUserName())/AppData/LocalLow/SquareEnix/FINAL FANTASY IX/Steam/EncryptedSavedData",
+        steamUserRelativePath: "drive_c/users/{WINEUSER}/AppData/LocalLow/SquareEnix/FINAL FANTASY IX/Steam/EncryptedSavedData",
         wineAppDefaultExeName: "FF9_Launcher.exe",
         wineDLLOverrides: "xaudio2_9=n,b",
         allowsCustomGameInstaller: true,
