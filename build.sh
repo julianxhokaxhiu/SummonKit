@@ -149,10 +149,10 @@ install_dxmt_runtime() {
   dxmt_tag=$(printf '%s\n' "$release_json" | jq -r '.tag_name')
   DXMT_TAG="$dxmt_tag"
 
-  dxmt_url=$(printf '%s\n' "$release_json" | jq -r '.assets[].browser_download_url | select(test("builtin.*\\.tar\\.gz$"))' | head -n 1)
+  dxmt_url=$(printf '%s\n' "$release_json" | jq -r '[.assets[] | select(.name | test("^dxmt-v[0-9][0-9.]*(-builtin)?\\.tar\\.gz$")) | .browser_download_url][0] // empty')
 
   if [ -z "$dxmt_url" ]; then
-    echo "ERROR: Could not find a DXMT builtin release for version ${dxmt_tag}"
+    echo "ERROR: Could not find a DXMT runtime archive for version ${dxmt_tag}"
     exit 1
   fi
 
@@ -217,7 +217,7 @@ download_wine_runtime() {
   wine_tag=$(printf '%s\n' "$release_json" | jq -r '.tag_name')
   WINE_TAG="$wine_tag"
 
-  wine_url=$(printf '%s\n' "$release_json" | jq -r '.assets[].browser_download_url | select(test("wine-staging.*osx64.*\\.tar\\.xz$"))' | head -n 1)
+  wine_url=$(printf '%s\n' "$release_json" | jq -r '[.assets[] | select(.name | test("^wine-staging-.*(osx64|macos-x64)\\.tar\\.xz$")) | .browser_download_url][0] // empty')
 
   if [ -z "$wine_url" ]; then
     echo "ERROR: Could not find any available Wine Staging release for version ${wine_tag}"
