@@ -10,6 +10,8 @@ RUNTIME_VERSION="4.9.1"
 RUNTIME_SHA256="edadb16265bd07547b6c470a86d3b1f6b9c7c9f7c046417e2c91dcf97bb0f3ed"
 RUNTIME_URL="https://github.com/dappermint/winecx-gptk/releases/download/runtime-v${RUNTIME_VERSION}/Libraries.tar.gz"
 RUNTIME_ARCHIVE="$SCRIPT_DIR/.cache/downloads/winecx-gptk-${RUNTIME_VERSION}.tar.gz"
+EMOJI_REVISION="b979dba422e445492b0eb9951ac52ee0b4d648c3"
+EMOJI_BASE="https://raw.githubusercontent.com/google/fonts/${EMOJI_REVISION}/ofl/notoemoji"
 APP_VERSION="${_APP_VERSION:-0.0.0}"
 BUILD_VERSION="${_BUILD_VERSION:-$(date +%s)}"
 BUILD_CONFIGURATION="${_BUILD_CONFIGURATION:-release}"
@@ -67,6 +69,20 @@ echo "→ Assembling SummonKit.app..."
 rm -rf "$APP"
 mkdir -p "$CONTENTS/MacOS" "$CONTENTS/Resources" "$CONTENTS/Frameworks"
 tar -xzf "$RUNTIME_ARCHIVE" -C "$CONTENTS/Resources"
+mkdir -p "$CONTENTS/Resources/Fonts"
+for item in font license; do
+  if [ "$item" = font ]; then
+    url="$EMOJI_BASE/NotoEmoji%5Bwght%5D.ttf"
+    target="$CONTENTS/Resources/Fonts/NotoEmoji.ttf"
+    hash="de6c18832938afc99caf132b39d6a30a19bac7f2e812e28db2535b4608d27551"
+  else
+    url="$EMOJI_BASE/OFL.txt"
+    target="$CONTENTS/Resources/Fonts/OFL-NotoEmoji.txt"
+    hash="500bb1ccf43df7bbb522112f9133a52b16e1c35e809632f5d8609b179152de5b"
+  fi
+  curl -fL --retry 3 -o "$target" "$url"
+  printf '%s  %s\n' "$hash" "$target" | shasum -a 256 -c -
+done
 RUNTIME="$CONTENTS/Resources/Libraries"
 for path in Wine/bin/wine Wine/bin/wineserver Wine/lib/libMoltenVK.dylib \
             DXMT/x64/d3d11.dll DXMT/x32/d3d11.dll WhiskyWineVersion.plist; do

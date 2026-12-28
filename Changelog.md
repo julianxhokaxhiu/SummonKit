@@ -2,6 +2,12 @@
 
 - Full commit list since last stable release: https://github.com/julianxhokaxhiu/SummonKit/compare/1.3.0...master
 
+## Core
+
+- Improve multilingual text rendering in Wine using macOS font fallbacks
+- Add a monochrome emoji fallback font; rendering depends on the application's text renderer
+- Fix missing East Asian characters in WPF applications using existing Wine prefixes
+
 # 1.3.0
 
 - Full commit list since last stable release: https://github.com/julianxhokaxhiu/SummonKit/compare/1.2.1...1.3.0

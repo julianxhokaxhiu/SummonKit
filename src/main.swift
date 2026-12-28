@@ -342,8 +342,8 @@ final class LauncherEngine {
         let windowsUserProfilePath = "Z:\\Users\\\(macOSUsername)\\\(product.appSupportFolderName)"
         setenv("APP_LIBRARY_PATH", windowsUserProfilePath, 1)
         setenv("DYLD_FALLBACK_LIBRARY_PATH", paths.wineLib.path, 1)
-        setenv("LANG", "en-US.UTF-8", 1)
-        setenv("LC_ALL", "en-US", 1)
+        setenv("LANG", "en_US.UTF-8", 1)
+        setenv("LC_ALL", "en_US.UTF-8", 1)
         setenv("MVK_CONFIG_RESUME_LOST_DEVICE", "1", 1)
         setenv("WINEPREFIX", paths.winePrefix.path, 1)
         setenv("WINEDLLPATH", paths.wineDir.appendingPathComponent("lib/wine").path, 1)
@@ -354,6 +354,22 @@ final class LauncherEngine {
         setenv("DXMT_LOG_PATH", paths.appSupport.path, 1)
 
         log("Wine environment configured")
+    }
+
+    private func prepareWineFonts() -> Bool {
+        guard runCommand(paths.wineBin.path, args: ["wineboot", "--update"]) == 0 else {
+            showError("Failed to prepare the Wine prefix. See the Wine log for details.")
+            return false
+        }
+        do {
+            let emojiFont = paths.bundle.appendingPathComponent("Contents/Resources/Fonts/NotoEmoji.ttf")
+            try configureWineFonts(wine: paths.wineBin, prefix: paths.winePrefix, emojiFont: emojiFont)
+            log("Configured Wine font fallback")
+            return true
+        } catch {
+            showError("Failed to configure Wine fonts:\n\(error.localizedDescription)")
+            return false
+        }
     }
 
     @discardableResult
@@ -1139,6 +1155,7 @@ final class LauncherEngine {
         }
 
         setupWineEnvironment()
+        guard prepareWineFonts() else { return }
 
         let task = Process()
         task.executableURL = paths.wineBin
@@ -1683,10 +1700,7 @@ final class LauncherEngine {
         setupWineEnvironment()
 
         showStatusMessage("Preparing Windows environment...", style: .informational)
-        guard runCommand(paths.wineBin.path, args: ["wineboot", "--update"]) == 0 else {
-            showError("Failed to prepare the Wine prefix. See the Wine log for details.")
-            return
-        }
+        guard prepareWineFonts() else { return }
         do {
             try configureWineDEP(executables: product.depGameExecutables, wine: paths.wineBin)
             if !product.depGameExecutables.isEmpty {

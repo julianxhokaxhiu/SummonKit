@@ -40,6 +40,10 @@ jobs:
       run: |
         swiftc src/WineDEP.swift tests/test-wine-dep.swift -o "${RUNNER_TEMP}/test-wine-dep"
         "${RUNNER_TEMP}/test-wine-dep"
+    - name: Test Wine font fallback
+      run: |
+        swiftc src/WineFonts.swift tests/test-wine-fonts.swift -o "${RUNNER_TEMP}/test-wine-fonts"
+        "${RUNNER_TEMP}/test-wine-fonts"
     - name: Cache runtime archive
       uses: actions/cache@v4
       with:

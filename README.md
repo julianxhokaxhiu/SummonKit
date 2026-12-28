@@ -154,9 +154,6 @@ $ ./build.sh
 
 The final result will be in the `dist/` folder.
 
-The build downloads the pinned winecx-gptk runtime and verifies its SHA-256 checksum. The archive is cached locally under `.cache/downloads`.
-DXMT is installed automatically in each Wine prefix; existing non-Wine Direct3D DLLs are not overwritten.
-
 ## Credits
 
 This wrapper is possible thanks to:
