@@ -1,6 +1,10 @@
 # Next
 
-- Full commit list since last stable release: https://github.com/julianxhokaxhiu/SummonKit/compare/1.3.0...master
+- Full commit list since last stable release: https://github.com/julianxhokaxhiu/SummonKit/compare/1.3.1...master
+
+# 1.3.1
+
+- Full commit list since last stable release: https://github.com/julianxhokaxhiu/SummonKit/compare/1.3.0...1.3.1
 
 ## Core
 
